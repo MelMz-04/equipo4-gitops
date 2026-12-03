@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/GITHUB_USUARIO/spatitas-gitops.git
+    repoURL: https://github.com/MelMz-04/equipo4-gitops.git
     targetRevision: main
     path: monitoring
     directory:
