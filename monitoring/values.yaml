@@ -1,0 +1,66 @@
+# Values de kube-prometheus-stack. Los lee apps/monitoring.yaml (Argo CD, multi-source).
+# Este archivo NO es un manifiesto: apps/monitoring-config.yaml lo excluye.
+prometheus:
+  prometheusSpec:
+    # Leer TODOS los ServiceMonitors y PrometheusRules, sin exigir la etiqueta "release"
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 2d
+    resources:
+      requests: { memory: 400Mi }
+      limits: { memory: 1Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: nfs-csi
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 5Gi
+
+alertmanager:
+  alertmanagerSpec:
+    # Usar el AlertmanagerConfig de Telegram (etiqueta alertmanagerConfig: spatitas)
+    alertmanagerConfigSelector:
+      matchLabels:
+        alertmanagerConfig: spatitas
+    # Que lleguen todas las alertas, aunque no traigan namespace (ej. NodoNotReady)
+    alertmanagerConfigMatcherStrategy:
+      type: None
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: nfs-csi
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 1Gi
+
+grafana:
+  admin:
+    existingSecret: grafana-admin     # se crea a mano (ver README)
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: true
+    storageClassName: nfs-csi
+    size: 2Gi
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - grafana.equipo4.IP_NODO.nip.io
+  # Cargar los dashboards de monitoring/dashboards/ (ConfigMaps con grafana_dashboard: "1")
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+
+# En clústeres kubeadm estos targets salen siempre DOWN; se apagan para no ensuciar
+kubeEtcd: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeProxy: { enabled: false }

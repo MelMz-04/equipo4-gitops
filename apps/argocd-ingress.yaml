@@ -1,0 +1,23 @@
+# Ingress de la UI de Argo CD: http://argocd.equipo4.IP_NODO.nip.io:30080
+# Lo aplica Mel a mano una vez, junto con la instalación de Argo CD (no es una Application).
+# Plan B si no carga: kubectl -n argocd patch svc argocd-server -p '{"spec":{"type":"NodePort"}}'
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTPS
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: argocd.equipo4.IP_NODO.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  number: 443

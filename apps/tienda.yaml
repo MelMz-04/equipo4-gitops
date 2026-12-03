@@ -1,0 +1,22 @@
+# Basado en argocd-application.yaml del zip tekton-argocd (clase 4).
+# Cambiar GITHUB_USUARIO por la cuenta u organización donde viva spatitas-gitops.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spatitas-tienda
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GITHUB_USUARIO/spatitas-gitops
+    targetRevision: main
+    path: tienda
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tienda
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

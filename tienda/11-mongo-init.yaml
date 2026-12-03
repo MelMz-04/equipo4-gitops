@@ -1,0 +1,33 @@
+# Script de inicialización: 20 productos de ejemplo.
+# Mongo lo ejecuta solo la primera vez (cuando /data/db está vacío).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-init
+  namespace: tienda
+data:
+  01-productos.js: |
+    db = db.getSiblingDB('spatitas');
+    db.productos.insertMany([
+      { _id: 'P001', nombre: 'Croquetas perro adulto 4 kg', categoria: 'alimento', precio: 389.00, existencia: 25, descripcion: 'Pollo y arroz' },
+      { _id: 'P002', nombre: 'Croquetas cachorro 2 kg', categoria: 'alimento', precio: 259.00, existencia: 18, descripcion: 'Para menores de 1 año' },
+      { _id: 'P003', nombre: 'Alimento gato adulto 3 kg', categoria: 'alimento', precio: 329.00, existencia: 20, descripcion: 'Salmón' },
+      { _id: 'P004', nombre: 'Lata húmeda gato', categoria: 'alimento', precio: 32.00, existencia: 60, descripcion: 'Atún en salsa' },
+      { _id: 'P005', nombre: 'Premios dentales', categoria: 'alimento', precio: 99.00, existencia: 40, descripcion: 'Paquete de 7' },
+      { _id: 'P006', nombre: 'Pelota de hule', categoria: 'juguetes', precio: 65.00, existencia: 30, descripcion: 'Resistente a mordidas' },
+      { _id: 'P007', nombre: 'Cuerda para jalar', categoria: 'juguetes', precio: 89.00, existencia: 15, descripcion: 'Algodón trenzado' },
+      { _id: 'P008', nombre: 'Ratón con catnip', categoria: 'juguetes', precio: 45.00, existencia: 2, descripcion: 'Para gato' },
+      { _id: 'P009', nombre: 'Varita con plumas', categoria: 'juguetes', precio: 75.00, existencia: 12, descripcion: 'Para gato' },
+      { _id: 'P010', nombre: 'Peluche que rechina', categoria: 'juguetes', precio: 120.00, existencia: 10, descripcion: 'Forma de hueso' },
+      { _id: 'P011', nombre: 'Collar ajustable', categoria: 'accesorios', precio: 110.00, existencia: 22, descripcion: 'Talla M' },
+      { _id: 'P012', nombre: 'Correa retráctil 5 m', categoria: 'accesorios', precio: 299.00, existencia: 8, descripcion: 'Hasta 20 kg' },
+      { _id: 'P013', nombre: 'Cama acolchada', categoria: 'accesorios', precio: 549.00, existencia: 5, descripcion: 'Lavable' },
+      { _id: 'P014', nombre: 'Plato doble acero', categoria: 'accesorios', precio: 149.00, existencia: 14, descripcion: 'Agua y comida' },
+      { _id: 'P015', nombre: 'Moño para pelo', categoria: 'accesorios', precio: 35.00, existencia: 1, descripcion: 'Paquete de 3' },
+      { _id: 'P016', nombre: 'Shampoo avena', categoria: 'higiene', precio: 139.00, existencia: 20, descripcion: 'Piel sensible' },
+      { _id: 'P017', nombre: 'Cepillo de cerdas', categoria: 'higiene', precio: 95.00, existencia: 16, descripcion: 'Pelo largo y corto' },
+      { _id: 'P018', nombre: 'Cortaúñas', categoria: 'higiene', precio: 85.00, existencia: 9, descripcion: 'Con tope de seguridad' },
+      { _id: 'P019', nombre: 'Arena para gato 10 kg', categoria: 'higiene', precio: 179.00, existencia: 12, descripcion: 'Aglutinante' },
+      { _id: 'P020', nombre: 'Toallitas húmedas', categoria: 'higiene', precio: 59.00, existencia: 35, descripcion: 'Paquete de 80' }
+    ]);
+    db.citas.createIndex({ fecha: 1, hora: 1 }, { unique: true });

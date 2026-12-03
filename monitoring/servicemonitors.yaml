@@ -1,0 +1,46 @@
+# Un ServiceMonitor por microservicio (lo pide la rúbrica). Prometheus hace scrape de /metrics
+# en el puerto llamado "http" de cada Service del namespace tienda.
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: frontend
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [tienda] }
+  selector: { matchLabels: { app: frontend } }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: svc-productos
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [tienda] }
+  selector: { matchLabels: { app: svc-productos } }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: svc-ordenes
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [tienda] }
+  selector: { matchLabels: { app: svc-ordenes } }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: svc-citas
+  namespace: monitoring
+spec:
+  namespaceSelector: { matchNames: [tienda] }
+  selector: { matchLabels: { app: svc-citas } }
+  endpoints:
+    - { port: http, path: /metrics, interval: 15s }

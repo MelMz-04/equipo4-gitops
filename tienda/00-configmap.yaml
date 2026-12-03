@@ -1,0 +1,19 @@
+# Configuración (no secreta) de la tienda. Las credenciales van en el Secret spatitas-secrets
+# que se crea a mano (ver README), nunca en Git.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tienda-config
+  namespace: tienda
+data:
+  MONGO_DB: "spatitas"
+  PRODUCTOS_URL: "http://svc-productos:8080"
+  ORDENES_URL: "http://svc-ordenes:8080"
+  CITAS_URL: "http://svc-citas:8080"
+  TZ_TIENDA: "America/Mexico_City"
+  LOG_LEVEL: "INFO"
+  # Horarios de la agenda. Para la demo de "agenda llena" se pueden dejar 3 horarios.
+  CITAS_HORARIOS: "09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00"
+  # Vacío = sin trazas. Cuando Jaeger esté instalado:
+  # "http://jaeger-collector.monitoring.svc:4317"
+  OTEL_EXPORTER_OTLP_ENDPOINT: ""

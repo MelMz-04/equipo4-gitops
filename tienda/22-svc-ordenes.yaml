@@ -1,0 +1,63 @@
+# svc-ordenes: Deployment + Service. El tag real lo pone tienda/kustomization.yaml (newTag); Tekton cambia ese archivo.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc-ordenes
+  namespace: tienda
+  labels:
+    app: svc-ordenes
+    parte-de: spatitas
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: svc-ordenes
+  template:
+    metadata:
+      labels:
+        app: svc-ordenes
+        parte-de: spatitas
+    spec:
+      containers:
+        - name: svc-ordenes
+          image: DOCKERHUB_USUARIO/spatitas-svc-ordenes:v0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SERVICE_NAME
+              value: svc-ordenes
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef: { name: spatitas-secrets, key: MONGO_URI }
+          envFrom:
+            - configMapRef:
+                name: tienda-config
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-ordenes
+  namespace: tienda
+  labels:
+    app: svc-ordenes
+    parte-de: spatitas
+spec:
+  selector:
+    app: svc-ordenes
+  ports:
+    - name: http          # el ServiceMonitor hace scrape por este nombre de puerto
+      port: 8080
+      targetPort: http

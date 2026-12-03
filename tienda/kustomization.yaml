@@ -1,0 +1,24 @@
+# Argo CD usa este archivo para saber qué aplicar en tienda/.
+# Tekton actualiza aquí el tag (newTag) con el SHA del commit:
+#   sed -i "/spatitas-frontend/{n;s/newTag:.*/newTag: ${TAG}/}" tienda/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tienda
+resources:
+  - 00-configmap.yaml
+  - 10-mongodb.yaml
+  - 11-mongo-init.yaml
+  - 20-frontend.yaml
+  - 21-svc-productos.yaml
+  - 22-svc-ordenes.yaml
+  - 23-svc-citas.yaml
+  - 30-ingress.yaml
+images:
+  - name: DOCKERHUB_USUARIO/spatitas-frontend
+    newTag: v0
+  - name: DOCKERHUB_USUARIO/spatitas-svc-productos
+    newTag: v0
+  - name: DOCKERHUB_USUARIO/spatitas-svc-ordenes
+    newTag: v0
+  - name: DOCKERHUB_USUARIO/spatitas-svc-citas
+    newTag: v0

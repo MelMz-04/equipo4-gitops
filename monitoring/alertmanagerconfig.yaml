@@ -1,0 +1,32 @@
+# Envía las alertas al grupo "S-Patitas Alertas" con @spatitas_alertas_bot, incluido el mensaje de RESUELTA.
+# El token vive en el Secret telegram-token (llave "token"), creado a mano. NUNCA en Git.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: spatitas-telegram
+  namespace: monitoring
+  labels:
+    alertmanagerConfig: spatitas
+spec:
+  route:
+    receiver: telegram
+    groupBy: ["alertname", "namespace", "service"]
+    groupWait: 10s
+    groupInterval: 1m
+    repeatInterval: 1h
+  receivers:
+    - name: telegram
+      telegramConfigs:
+        - botToken:
+            name: telegram-token
+            key: token
+          chatID: -5550300052
+          parseMode: HTML
+          sendResolved: true
+          message: |-
+            {{ range .Alerts }}{{ if eq .Status "firing" }}🔥 <b>ALERTA</b>{{ else }}✅ <b>RESUELTA</b>{{ end }}: {{ .Labels.alertname }}
+            <b>Severidad:</b> {{ .Labels.severity }}
+            <b>Namespace:</b> {{ or .Labels.namespace "clúster" }}
+            <b>Servicio:</b> {{ or .Labels.service .Labels.node .Labels.instance "n/a" }}
+            {{ .Annotations.description }}
+            {{ end }}

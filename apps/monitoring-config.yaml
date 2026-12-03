@@ -1,0 +1,33 @@
+# ServiceMonitors, alertas, AlertmanagerConfig y dashboards de la carpeta monitoring/.
+# values.yaml y los .json no son manifiestos, por eso se excluyen.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-config
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/GITHUB_USUARIO/spatitas-gitops.git
+    targetRevision: main
+    path: monitoring
+    directory:
+      recurse: true
+      exclude: "{values.yaml,dashboards/*.json}"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Los CRDs (ServiceMonitor, etc.) los instala kube-prometheus-stack; si aún no existen, reintenta
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
