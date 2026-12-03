@@ -46,6 +46,18 @@ grafana:
     enabled: true
     storageClassName: nfs-csi
     size: 2Gi
+  # Grafana guarda su base SQLite en el PVC (NFS). WAL evita los "database is locked"
+  # y la readiness con más tiempo evita que la marquen no lista por lentitud del NFS.
+  grafana.ini:
+    database:
+      wal: true
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: grafana
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 6
   ingress:
     enabled: true
     ingressClassName: nginx
