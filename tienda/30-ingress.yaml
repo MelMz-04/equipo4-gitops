@@ -1,6 +1,6 @@
 # Ingress de la tienda con nip.io (no requiere DNS). Se entra por el NodePort de ingress-nginx:
-#   http://equipo4.IP_NODO.nip.io:30080
-# IP_NODO = IP del adaptador "Solo anfitrión" de un nodo (ej. 192.168.56.10).
+#   http://equipo4.192.168.89.135.nip.io:30080
+# 192.168.89.135 = IP del adaptador "Solo anfitrión" de un nodo (ej. 192.168.56.10).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -9,7 +9,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: equipo4.IP_NODO.nip.io
+    - host: equipo4.192.168.89.135.nip.io
       http:
         paths:
           - path: /

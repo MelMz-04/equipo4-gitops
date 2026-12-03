@@ -50,7 +50,7 @@ grafana:
     enabled: true
     ingressClassName: nginx
     hosts:
-      - grafana.equipo4.IP_NODO.nip.io
+      - grafana.equipo4.192.168.89.135.nip.io
   # Cargar los dashboards de monitoring/dashboards/ (ConfigMaps con grafana_dashboard: "1")
   sidecar:
     dashboards:
