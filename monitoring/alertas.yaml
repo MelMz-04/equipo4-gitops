@@ -56,8 +56,8 @@ spec:
           expr: |
             sum by (namespace, service) (rate(http_requests_total{namespace="tienda",code=~"5.."}[5m]))
               / sum by (namespace, service) (rate(http_requests_total{namespace="tienda"}[5m])) > 0.05
-          # En producción serían 5m; se deja 1m para que la Demo 3 no tarde (documentado en el README)
-          for: 1m
+          # El enunciado pide "arriba de 5% durante 5 minutos". En la demo la falla se provoca antes (ver docs/demo3-observabilidad.md)
+          for: 5m
           labels: { severity: critical }
           annotations:
             summary: "Errores 5xx arriba de 5% en {{ $labels.service }}"

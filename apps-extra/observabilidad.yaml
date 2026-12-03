@@ -1,0 +1,23 @@
+# Loki + Alloy + Jaeger. NO está en apps/ a propósito: se activa hasta que lo imprescindible
+# (tienda, BD, Argo CD, Prometheus) esté firme, para no quitarle RAM al clúster antes.
+# Activar (Mel, una sola vez):  kubectl apply -f apps-extra/observabilidad.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: observabilidad
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MelMz-04/equipo4-gitops.git
+    targetRevision: main
+    path: observabilidad
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

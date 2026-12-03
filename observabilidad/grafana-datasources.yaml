@@ -1,0 +1,38 @@
+# Agrega Loki y Jaeger como data sources de Grafana (el sidecar de kube-prometheus-stack
+# carga ConfigMaps con la etiqueta grafana_datasource: "1").
+# Correlación: en un log de la tienda, clic en el trace_id → abre esa traza en Jaeger.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources-logs-trazas
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1"
+data:
+  logs-trazas.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Loki
+        type: loki
+        uid: loki
+        access: proxy
+        url: http://loki.monitoring.svc:3100
+        jsonData:
+          derivedFields:
+            - name: TraceID
+              datasourceUid: jaeger
+              matcherRegex: '"trace_id": ?"(\w+)"'
+              url: "$${__value.raw}"
+      - name: Jaeger
+        type: jaeger
+        uid: jaeger
+        access: proxy
+        url: http://jaeger-query.monitoring.svc:16686
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            filterByTraceID: true
+            spanStartTimeShift: "-5m"
+            spanEndTimeShift: "5m"
+            customQuery: true
+            query: '{namespace="tienda"} |= "$${__trace.traceId}"'
