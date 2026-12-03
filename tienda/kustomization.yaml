@@ -14,11 +14,11 @@ resources:
   - 23-svc-citas.yaml
   - 30-ingress.yaml
 images:
-  - name: DOCKERHUB_USUARIO/spatitas-frontend
+  - name: luminarada1/spatitas-frontend
     newTag: v0
-  - name: DOCKERHUB_USUARIO/spatitas-svc-productos
+  - name: luminarada1/spatitas-svc-productos
     newTag: v0
-  - name: DOCKERHUB_USUARIO/spatitas-svc-ordenes
+  - name: luminarada1/spatitas-svc-ordenes
     newTag: v0
-  - name: DOCKERHUB_USUARIO/spatitas-svc-citas
+  - name: luminarada1/spatitas-svc-citas
     newTag: v0

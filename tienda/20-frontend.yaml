@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: DOCKERHUB_USUARIO/spatitas-frontend:v0
+          image: luminarada1/spatitas-frontend:v0
           ports:
             - name: http
               containerPort: 8080
