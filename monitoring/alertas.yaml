@@ -12,14 +12,19 @@ spec:
         - alert: MicroservicioCaido
           expr: up{namespace="tienda"} == 0
           for: 1m
-          labels: { severity: critical }
+          labels: { severity: critical, equipo: spatitas }
           annotations:
             summary: "Microservicio caído: {{ $labels.service }}"
             description: "El target {{ $labels.pod }} del servicio {{ $labels.service }} en {{ $labels.namespace }} no responde a Prometheus desde hace 1 minuto."
 
         - alert: PodReiniciandose
-          expr: increase(kube_pod_container_status_restarts_total{namespace="tienda"}[10m]) > 3
-          labels: { severity: warning }
+          # sum by quita la etiqueta "service" de kube-state-metrics; el servicio afectado es el contenedor
+          expr: |
+            label_replace(
+              sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace="tienda"}[10m])),
+              "service", "$1", "container", "(.*)"
+            ) > 3
+          labels: { severity: warning, equipo: spatitas }
           annotations:
             summary: "Pod reiniciándose: {{ $labels.pod }}"
             description: "El contenedor {{ $labels.container }} del pod {{ $labels.pod }} en {{ $labels.namespace }} se reinició más de 3 veces en 10 minutos."
@@ -27,7 +32,7 @@ spec:
         - alert: NodoNotReady
           expr: kube_node_status_condition{condition="Ready",status="true"} == 0
           for: 2m
-          labels: { severity: critical }
+          labels: { severity: critical, equipo: spatitas }
           annotations:
             summary: "Nodo NotReady: {{ $labels.node }}"
             description: "El nodo {{ $labels.node }} lleva 2 minutos en NotReady."
@@ -37,7 +42,7 @@ spec:
             (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
                  / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) > 0.80
           for: 5m
-          labels: { severity: warning }
+          labels: { severity: warning, equipo: spatitas }
           annotations:
             summary: "Disco arriba de 80% en {{ $labels.instance }}"
             description: "El disco raíz de {{ $labels.instance }} está al {{ $value | humanizePercentage }}."
@@ -45,7 +50,7 @@ spec:
         - alert: VolumenNFSAlto
           expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.80
           for: 5m
-          labels: { severity: warning }
+          labels: { severity: warning, equipo: spatitas }
           annotations:
             summary: "Volumen NFS arriba de 80%: {{ $labels.persistentvolumeclaim }}"
             description: "El PVC {{ $labels.persistentvolumeclaim }} en {{ $labels.namespace }} está al {{ $value | humanizePercentage }}."
@@ -58,7 +63,7 @@ spec:
               / sum by (namespace, service) (rate(http_requests_total{namespace="tienda"}[5m])) > 0.05
           # El enunciado pide "arriba de 5% durante 5 minutos". En la demo la falla se provoca antes (ver docs/demo3-observabilidad.md)
           for: 5m
-          labels: { severity: critical }
+          labels: { severity: critical, equipo: spatitas }
           annotations:
             summary: "Errores 5xx arriba de 5% en {{ $labels.service }}"
             description: "{{ $labels.service }} en {{ $labels.namespace }} responde con 5xx el {{ $value | humanizePercentage }} de las peticiones (últimos 5 min)."
@@ -67,7 +72,7 @@ spec:
       rules:
         - alert: AgendaDelDiaLlena
           expr: max by (namespace, service) (citas_hoy) >= max by (namespace, service) (citas_capacidad_diaria)
-          labels: { severity: info }
+          labels: { severity: info, equipo: spatitas }
           annotations:
             summary: "Agenda de estética llena hoy"
             description: "{{ $labels.service }} en {{ $labels.namespace }}: ya no hay horarios libres para hoy. Considerar abrir más horarios."

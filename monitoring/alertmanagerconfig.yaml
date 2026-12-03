@@ -10,6 +10,12 @@ metadata:
 spec:
   route:
     receiver: telegram
+    # Solo las 7 alertas del equipo (etiqueta equipo: spatitas en monitoring/alertas.yaml).
+    # Las alertas que trae kube-prometheus-stack (Watchdog, etc.) no llegan a Telegram.
+    matchers:
+      - name: equipo
+        value: spatitas
+        matchType: "="
     groupBy: ["alertname", "namespace", "service"]
     groupWait: 10s
     groupInterval: 1m
