@@ -42,25 +42,15 @@ grafana:
     existingSecret: grafana-admin     # se crea a mano (ver README)
     userKey: admin-user
     passwordKey: admin-password
-  # SQLite en disco local del worker (local-path), no en NFS: sobre NFS las consultas
-  # tardaban minutos. Recreate evita dos pods peleando por el mismo volumen local.
   persistence:
     enabled: true
-    type: pvc
-    storageClassName: local-path
+    storageClassName: nfs-csi
     size: 2Gi
-  deploymentStrategy:
-    type: Recreate
-  nodeSelector:
-    kubernetes.io/hostname: k8s-worker2
-  resources:
-    requests: { cpu: 100m, memory: 256Mi }
-    limits: { memory: 512Mi }
-  # WAL evita los "database is locked".
+  # Grafana guarda su base SQLite en el PVC (NFS). WAL evita los "database is locked"
+  # y la readiness con más tiempo evita que la marquen no lista por lentitud del NFS.
   grafana.ini:
     database:
       wal: true
-  # Probes tolerantes: el primer arranque (migraciones) es lento y no debe matarse a medias.
   readinessProbe:
     httpGet:
       path: /api/health
@@ -68,14 +58,6 @@ grafana:
     periodSeconds: 10
     timeoutSeconds: 10
     failureThreshold: 6
-  livenessProbe:
-    httpGet:
-      path: /healthz
-      port: grafana
-    initialDelaySeconds: 300
-    periodSeconds: 10
-    timeoutSeconds: 30
-    failureThreshold: 10
   ingress:
     enabled: true
     ingressClassName: nginx
