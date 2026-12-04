@@ -52,7 +52,7 @@ grafana:
   deploymentStrategy:
     type: Recreate
   nodeSelector:
-    kubernetes.io/hostname: k8s-worker1
+    kubernetes.io/hostname: k8s-worker2
   resources:
     requests: { cpu: 100m, memory: 256Mi }
     limits: { memory: 512Mi }
@@ -72,7 +72,7 @@ grafana:
     httpGet:
       path: /healthz
       port: grafana
-    initialDelaySeconds: 180
+    initialDelaySeconds: 300
     periodSeconds: 10
     timeoutSeconds: 30
     failureThreshold: 10
