@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/MelMz-04/equipo4-gitops
+      targetRevision: main
+      path: apps
+    - repoURL: https://github.com/MelMz-04/equipo4-gitops
+      targetRevision: main
+      path: apps-extra
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
