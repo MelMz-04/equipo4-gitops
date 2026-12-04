@@ -16,4 +16,4 @@ data:
   CITAS_HORARIOS: "09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00"
   # Vacío = sin trazas. Cuando Jaeger esté instalado:
   # "http://jaeger-collector.monitoring.svc:4317"
-  OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector.monitoring.svc:4317"
