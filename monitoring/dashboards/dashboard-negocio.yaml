@@ -122,7 +122,7 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum(increase(ordenes_creadas_total[24h]))",
+              "expr": "round(sum(increase(ordenes_creadas_total[24h])))",
               "legendFormat": "pedidos",
               "datasource": {
                 "type": "prometheus",
@@ -131,7 +131,10 @@ data:
             }
           ],
           "fieldConfig": {
-            "defaults": {},
+            "defaults": {
+              "unit": "none",
+              "decimals": 0
+            },
             "overrides": []
           },
           "options": {}
@@ -163,7 +166,17 @@ data:
           ],
           "fieldConfig": {
             "defaults": {
-              "unit": "currencyMXN"
+              "unit": "currencyUSD",
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              }
             },
             "overrides": []
           },
@@ -242,7 +255,7 @@ data:
         },
         {
           "id": 7,
-          "title": "Citas por tipo de servicio (24 h)",
+          "title": "Citas por tipo de servicio",
           "type": "barchart",
           "datasource": {
             "type": "prometheus",
@@ -257,7 +270,7 @@ data:
           "targets": [
             {
               "refId": "A",
-              "expr": "sum by (servicio) (increase(citas_agendadas_total[24h]))",
+              "expr": "sum by (servicio) (citas_agendadas_total)",
               "legendFormat": "{{servicio}}",
               "instant": true,
               "format": "table",
