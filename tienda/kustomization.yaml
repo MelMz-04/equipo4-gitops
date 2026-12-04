@@ -15,7 +15,7 @@ resources:
   - 30-ingress.yaml
 images:
   - name: luminarada1/spatitas-frontend
-    newTag: 84b07eb
+    newTag: 1665808
   - name: luminarada1/spatitas-svc-productos
     newTag: v0
   - name: luminarada1/spatitas-svc-ordenes
